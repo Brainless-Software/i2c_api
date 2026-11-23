@@ -81,8 +81,8 @@ class I2CMaster(ABC):
         issue Stop condition and will release the clock line.
 
         :param address: i2c address of the target device
-        :param data: array of bits to send to the target device; if int or list[int], then these are assumed to be bytes;
-            If it is a string, then BitArray is constructed from that string and that is used as a payload.
+        :param data: array of bits to send to the target device; if int or list[int], then these are assumed to be
+            bytes. If it is a string, then BitArray is constructed from that string and that is used as a payload.
         :param num_bytes: number of bytes to send or if None, then send all bits in `data` padded with zero bits to fit
             payload into fixed number of bytes. Raises ValueError if num_bytes is not None and is less than data width.
         :return: True or False indicating if write succeeded, which is that client responded with ACK bits.
@@ -131,10 +131,10 @@ class I2CMaster(ABC):
     def exec(self, transaction: I2CTransaction, device_address: int = -1) -> ExecResults:
         """
         Executes I2C commands in a single transaction and returns a named tuple `ExecResults` where first value is list
-        of lists of read bytes if any and second value is True or False indicating if transaction completed successfully.
-        Unsuccessful completion usual means that slave device responded with NACK at some point during communication
-        between master and the slave. Each sub-list within the list corresponds contiguous sequence of read bytes coming
-        from the slave.
+        of lists of read bytes if any and second value is True or False indicating if transaction completed
+        successfully. Unsuccessful completion usual means that slave device responded with NACK at some point during
+        communication between master and the slave. Each sub-list within the list corresponds contiguous sequence of
+        read bytes coming from the slave.
         """
         if not isinstance(transaction, I2CTransaction):
             raise ValueError("transaction argument must be instance of I2CTransaction")
