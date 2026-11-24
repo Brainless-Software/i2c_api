@@ -132,7 +132,7 @@ class I2CTransactionBuilder:
         self._default_device_address = default_device_address
 
     def start(self) -> I2CAddress:
-        new_root = I2CTransactionBuilder()
+        new_root = I2CTransactionBuilder(self._i2c_master, self._default_device_address)
         new_root._i2c_commands.append(S())
         return I2CAddress(new_root)
 
