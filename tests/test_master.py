@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 from bitstring import BitArray, Bits
 
@@ -61,3 +64,21 @@ def test_register_address():
     assert RegisterAddress(0x07, 1).address == 7
     with pytest.raises(ValueError):
         RegisterAddress(0xABC, 1)
+
+
+def test_auto_instance():
+    i2c_driver_json_file = Path.cwd() / ".i2c_driver.json"
+    assert not i2c_driver_json_file.exists()
+
+    try:
+        i2c_driver_json_file.write_text(json.dumps({
+            "class": "i2c_api.master.DummyI2CMaster",
+            "params": {
+                "port": "COM7"
+            }
+        }))
+        m = I2CMaster.new_auto_instance()
+        print(m)
+        assert m is not None
+    finally:
+        i2c_driver_json_file.unlink()

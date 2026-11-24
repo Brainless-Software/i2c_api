@@ -1,6 +1,10 @@
+import importlib
+import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from functools import reduce
+from pathlib import Path
+from typing import Any
 
 from bitstring import BitArray, Bits
 
@@ -320,6 +324,62 @@ class I2CMaster(ABC):
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.close()
         return False
+
+    @staticmethod
+    def new_auto_instance() -> "I2CMaster":
+        """
+        Creates instance of I2CMaster based on the content of `.i2c_driver.json` file. First we look for this file
+        in the current working directory and use it if found there. If it not found under current working directory,
+        then we look for this file under user home folder/directory, i.e. at `$HOME/.i2c_driver.json`. If neither
+        of the files exist, then raise ValueError.
+
+        Whichever first file is found is used it to create instance of `I2CMaster` class. That JSON file must
+        contain following:
+
+        ```
+        {
+            "class": "$full_class_name_that_implements_i2cmaster",
+            "params": {
+                ...
+            }
+        }
+        ```
+
+        Key `params` is optional. If supplied it will be passed as arguments to constructor when instantiating `class`.
+        For example for `I2CMasterI2CDriver` class it could look like so:
+
+        ```
+        {
+            "class": "i2c_drivers.I2CMasterI2CDriver",
+            "params": {
+                "port": "/dev/ttyUSB0"
+            }
+        }
+        ```
+
+        :return: instance of I2CMaster
+        """
+        driver_config_path = Path.cwd() / ".i2c_driver.json"
+        if not driver_config_path.exists():
+            driver_config_path = Path.home() / ".i2c_driver.json"
+
+        if not driver_config_path.exists():
+            raise ValueError(
+                f"Driver configuration file `.i2c_driver.json` not found in either "
+                f"the current directory [{Path.cwd().absolute()}] nor in home folder [{Path.home().absolute()}]."
+            )
+
+        data = json.loads(driver_config_path.read_text())
+        module, class_name = data["class"].rsplit(".", maxsplit=1)
+
+        i2c_master_module = importlib.import_module(module)
+        i2c_master_class = getattr(i2c_master_module, class_name)
+
+        params: dict[str, Any] = {}
+        if "params" in data:
+            params.update(data["params"])
+
+        return i2c_master_class(**params)
 
 
 class DummyI2CMaster(I2CMaster):
