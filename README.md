@@ -13,6 +13,8 @@ implements this API for several common USB-to-I2C dongles.
 
 [Documentation](https://brainless-software.github.io/i2c_api/)
 
+## Using in your project
+
 To add this library to your project do
 
 ```shell
@@ -24,3 +26,8 @@ or with `i2c-drivers`
 ```shell
 uv add i2c-api i2c-drivers
 ```
+
+## Building code with LLM using this library
+
+File [LLM.md](https://raw.githubusercontent.com/Brainless-Software/i2c_api/refs/heads/master/LLM.md) can be used
+as an entry point by the AI agents to understand how API provided by this library works. 
