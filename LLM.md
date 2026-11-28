@@ -1,6 +1,6 @@
 # i2c_api — LLM Reference
 
-`i2c_api` is a small, pure-Python library that defines an **abstract, driver-agnostic API for I2C master/controller devices** (typically USB-to-I2C dongles such as I2CDriver, MCP2221, FT232H) to talk to I2C slave/client devices. It does **not** contain a concrete hardware driver. Concrete implementations are provided by the companion package [`i2c_drivers`](https://github.com/Brainless-Software/i2c_drivers), which registers subclasses of `I2CMaster`.
+`i2c_api` is a small, pure-Python library that defines an **abstract, driver-agnostic API for I2C master/controller devices** (typically USB-to-I2C dongles such as I2CDriver, MCP2221, FT232H) to talk to I2C slave/client devices. It does **not** contain a concrete hardware driver. Concrete implementations are provided by the companion package [`i2c_drivers`](https://github.com/Brainless-Software/i2c_drivers), which contains subclasses (implementations) of `I2CMaster`.
 
 The library offers three levels of abstraction:
 
@@ -53,9 +53,11 @@ Formal shape of a transaction:
 
 ```ebnf
 transaction = S frame { Sr frame } P ;
-frame       = read_frame | write_frame ;
-read_frame  = address_7bits read_bit  [ byte_from_slave { byte_from_slave } ] ;
-write_frame = address_7bits write_bit { byte_to_slave } ;
+frame       = read_block | write_block ;
+read_bit    = 1;
+write_bit   = 0;
+read_block  = address_7bits read_bit  [ byte_from_slave { byte_from_slave } ] ;
+write_block = address_7bits write_bit { byte_to_slave } ;
 ```
 
 The transaction builder accepts exactly this shape. Each fluent call returns only a stage object exposing the next valid operations, so out-of-order sequences cannot be expressed through the fluent API; the only way to obtain an `I2CTransaction` is to finish the chain with `stop()`.

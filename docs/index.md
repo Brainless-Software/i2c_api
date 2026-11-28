@@ -44,11 +44,11 @@ completing read or write part master can issue the stop condition and thus end t
 condition followed by read or write part.
 
 ```ebnf
-frame       = read_frame | write_bloc;
+frame       = read_block | write_bloc;
 read_bit    = 1;
 write_bit   = 0;
-read_frame  = slave_address_7bits read_bit [byte_from_slave];
-write_frame = slave_address_7bits write_bit {byte_to_slave};
+read_block  = slave_address_7bits read_bit [byte_from_slave];
+write_block = slave_address_7bits write_bit {byte_to_slave};
 ```
 
 Notice, that nowhere above we talked about reading or writing registers.
