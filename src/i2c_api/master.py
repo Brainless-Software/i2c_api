@@ -71,6 +71,10 @@ class I2CMaster(ABC):
         else:
             raise TypeError("Invalid payload type")
 
+    @abstractmethod
+    def reset(self) -> None:
+        """Try to reset dongle"""
+
     def logger(self) -> I2CLogger:
         return self.__logger
 
@@ -411,4 +415,7 @@ class DummyI2CMaster(I2CMaster):
         pass
 
     def close(self):
+        pass
+
+    def reset(self) -> None:
         pass
