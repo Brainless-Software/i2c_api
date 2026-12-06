@@ -133,6 +133,7 @@ def list_clk_speeds(self) -> list[int]: ...      # KHz
 def get_clk_speed(self) -> int: ...              # KHz
 def set_clk_speed(self, speed: int) -> None: ...
 def close(self): ...
+def reset(self) -> None: ...                     # Try to reset the dongle
 ```
 
 `read`, `write`, `read_register`, `write_register`, and `exec` are concrete and implemented in terms of `_exec`, so drivers normally only implement `_exec` plus the management methods above.
@@ -269,7 +270,19 @@ master.set_clk_speed(400)      # must be in list_clk_speeds(), else RuntimeError
 
 These are abstract: exact values and available settings are driver-specific. Contract: `set_clk_speed` raises `RuntimeError` for an unsupported speed; `set_pullup` expects one of `list_pullups()`.
 
-### 4.7 Auto-instantiation from config
+### 4.7 `reset() -> None`
+
+```python
+master.reset()
+```
+
+- Attempts to reset the I2C dongle/hardware to a known state.
+- Useful for recovering from bus lock-ups, communication errors, or when the dongle enters an undefined state.
+- The exact reset behavior is driver-specific (e.g., toggling a reset pin, sending a USB control request, re-initializing the device).
+- Does not raise on failure; drivers should make a best effort and silently ignore errors if the hardware doesn't support reset.
+- Does not affect the logical state of the `I2CMaster` object (port, logger, pullup/clk settings remain).
+
+### 4.8 Auto-instantiation from config
 
 ```python
 master = I2CMaster.new_auto_instance()
@@ -296,7 +309,7 @@ Static method that builds a concrete master from `.i2c_driver.json`:
 
 This lets application code depend only on `i2c_api` and swap dongles by editing JSON, with no code changes.
 
-### 4.8 Implementing a concrete driver
+### 4.9 Implementing a concrete driver
 
 Minimal skeleton:
 
@@ -344,6 +357,9 @@ class MyMaster(I2CMaster):
         pass
 
     def close(self):
+        pass
+
+    def reset(self) -> None:
         pass
 ```
 
